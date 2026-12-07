@@ -20,6 +20,9 @@ Solana RPC (`getAccountInfo`, base64 mint account):
 RugCheck reports:
 - `wsol-rugcheck-2026-12-07.json`, `usdc-rugcheck-2026-12-07.json`
 
+New pools (Dec 10 scout):
+- `new-pools-2026-12-07.json` — `onchain/networks/solana/new_pools` page 1, captured keyless Dec 7, 2026 (20 pools, no `included` tokens — symbols fall back to the pool name). First pool: OUTPACING / PLTRx, reserve $4,917.23, created 2026-12-07T17:00:36Z.
+
 Notes:
 - The token-level OHLCV for WSOL returns only 2 daily candles — its
   "most liquid pool" is a 2-day-old memecoin pool. Price history

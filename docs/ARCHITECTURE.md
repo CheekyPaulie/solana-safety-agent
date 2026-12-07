@@ -12,6 +12,7 @@ solana_safety/
   checks.py               8 Solana checks, _verdict, strict status parser
   gate.py                 decide(): all-8-PASS enforcement, never trusts labels (Dec 8)
   memo.py                 markdown/JSON memo rendering (Dec 9: plain words, why, what-would-change, per-check source links)
+  scout.py                new-pool scout: newest pools -> screened brief, AVOID/WATCH/SAFE (Dec 10)
   fixtures.py             known-good mints (WSOL, USDC) — constants, not results
 tests/
   test_verdict_completeness.py   verdict discipline, ported from Trident Dec 6
@@ -94,8 +95,12 @@ Decisions made Dec 7 (see `tests/fixtures/README.md` for evidence):
 - **Gate** (`gate.py`, `decide()`): APPROVED only on all-8-PASS;
   any FAIL, missing, or misshapen check is BLOCKED; WATCH/UNKNOWN is
   HELD. It never reads the verdict label — a forged SAFE is BLOCKED.
-- **New-pool scout (Dec 10)** reuses the same checks against
-  `get_new_pools()` + the megafilter endpoint.
+- **New-pool scout (Dec 10)** takes `get_new_pools()` page 1, parses
+  each pool's base-token mint (`solana_<mint>`, symbol from `included`
+  or the pool name), dedupes by mint, applies the `--min-liquidity`
+  floor, and screens each distinct token with `screen_token()` — same
+  8 checks, same gate. The brief groups AVOID / WATCH / SAFE, worst
+  first, and is prep-only: nothing is bought or published.
 
 ## Rules the build follows
 

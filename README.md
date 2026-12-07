@@ -7,13 +7,15 @@ track** (Dec 1–15, 2026). CoinGecko API is the core data source;
 Solana is the chain. A second mode (Dec 10) screens new pools for a
 daily brief — no auto-posting.
 
-> **Status Dec 7 — Dec 8 port done a day early.** All 8 checks run
-> live: CoinGecko for token info, pools, OHLCV, trades, holders and
-> categories; Solana RPC for mint/freeze authorities; RugCheck for
-> honeypot. The gate enforces all-8-PASS and never trusts the verdict
-> label. A memo says WATCH until every check passes — it never claims
-> SAFE on missing data. Without the Analyst key, the five key-gated
-> checks report UNKNOWN and say so.
+> **Status Dec 7 — Dec 8 port, Dec 9 memo and Dec 10 scout all done
+> a day early.** All 8 checks run live: CoinGecko for token info,
+> pools, OHLCV, trades, holders and categories; Solana RPC for
+> mint/freeze authorities; RugCheck for honeypot. The gate enforces
+> all-8-PASS and never trusts the verdict label. A memo says WATCH
+> until every check passes — it never claims SAFE on missing data.
+> Without the Analyst key, the five key-gated checks report UNKNOWN
+> and say so. `agent.py scout` screens the newest pools into a daily
+> brief — screens only, nothing is bought or published.
 
 ## Quickstart
 
@@ -74,7 +76,7 @@ UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 - Dec 7 — scaffold: structure, client, MCP + SKILL, verdict discipline
 - Dec 8 — port Safety's 8 checks to Solana via CoinGecko (**done Dec 7**, a day early)
 - Dec 9 — memo generator with plain-language reasons + source links (**done Dec 7**, 86 tests)
-- Dec 10 — new-pool scout mode (daily brief, no auto-posting)
+- Dec 10 — new-pool scout mode (daily brief, no auto-posting) (**done Dec 7**, 98 tests)
 - Dec 11 — live fixtures: WSOL, USDC (known-good), thin/rugged token (known-bad)
 - Dec 12 — Analyst claim deadline; README polish, screenshots
 - Dec 13 — demo video (≤3 min)

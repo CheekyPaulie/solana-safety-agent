@@ -1,0 +1,210 @@
+"""New-pool scout (Dec 10).
+
+Takes the newest Solana pools from CoinGecko, screens each distinct
+base token with the same 8 checks as `memo`, and renders a daily brief
+— grouped AVOID / WATCH / SAFE, worst first. Read-only and
+prep-only: it screens and reports, it never buys, posts, or publishes
+anything. The brief is meant to be read by a human, or pasted by hand.
+
+Keyless note: `new_pools` works keyless, but screening each mint hits
+the five key-gated endpoints, so a keyless run should use a small
+--limit (2 is safe inside the ~10 calls/min public quota). With the
+Analyst key, the default limit of 5 is comfortable at 500 RPM.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
+from .checks import SafetyReport, screen_token
+from .gate import decide
+from .memo import ATTRIBUTION, deciding_checks, plain_reason, plain_summary
+
+NETWORK_PREFIX = "solana_"
+
+
+@dataclass
+class ScoutPool:
+    mint: str
+    symbol: str
+    pool_address: str
+    pool_name: str
+    reserve_usd: float
+    pool_created_at: str
+
+
+@dataclass
+class ScoutEntry:
+    pool: ScoutPool
+    report: SafetyReport
+
+
+@dataclass
+class ScoutBrief:
+    generated_at: str  # UTC ISO
+    pools_seen: int
+    tokens_screened: int
+    entries: list[ScoutEntry] = field(default_factory=list)
+    error: str | None = None
+
+
+def parse_new_pool(pool: dict, included_tokens: dict[str, dict]) -> ScoutPool | None:
+    """One new_pools entry -> ScoutPool, or None if the base token
+    mint cannot be read. The mint lives in
+    relationships.base_token.data.id as `solana_<mint>`."""
+    attrs = pool.get("attributes") or {}
+    base = ((pool.get("relationships") or {}).get("base_token") or {}).get("data") or {}
+    token_id = base.get("id") or ""
+    if not token_id.startswith(NETWORK_PREFIX):
+        return None
+    mint = token_id[len(NETWORK_PREFIX):]
+    if not mint:
+        return None
+    token = included_tokens.get(token_id) or {}
+    token_attrs = token.get("attributes") or {}
+    symbol = token_attrs.get("symbol") or ""
+    if not symbol:
+        # Fall back to the pool name: "TOKEN / SOL".
+        symbol = (attrs.get("name") or "").split(" / ")[0].strip() or mint[:8]
+    try:
+        reserve = float(attrs.get("reserve_in_usd") or 0)
+    except (TypeError, ValueError):
+        reserve = 0.0
+    return ScoutPool(
+        mint=mint,
+        symbol=symbol,
+        pool_address=attrs.get("address") or "",
+        pool_name=attrs.get("name") or "",
+        reserve_usd=reserve,
+        pool_created_at=attrs.get("pool_created_at") or "",
+    )
+
+
+def scout_new_pools(
+    client,
+    limit: int = 5,
+    min_liquidity_usd: float = 0.0,
+    rpc=None,
+    rugcheck=None,
+) -> ScoutBrief:
+    """Fetch the newest Solana pools, screen each distinct base token
+    once, and return the brief. Pools below the liquidity floor are
+    skipped before screening, so they cost no API calls."""
+    generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    result = client.get_new_pools(page=1)
+    if not result.ok:
+        return ScoutBrief(
+            generated_at=generated_at,
+            pools_seen=0,
+            tokens_screened=0,
+            error=result.error or "new pools unavailable",
+        )
+    data = (result.data or {}).get("data") or []
+    included = {
+        item.get("id"): item
+        for item in (result.data or {}).get("included") or []
+        if item.get("type") == "token"
+    }
+    pools_seen = len(data)
+    seen_mints: set[str] = set()
+    entries: list[ScoutEntry] = []
+    for pool in data:
+        parsed = parse_new_pool(pool, included)
+        if parsed is None:
+            continue
+        if parsed.reserve_usd < min_liquidity_usd:
+            continue
+        if parsed.mint in seen_mints:
+            continue
+        seen_mints.add(parsed.mint)
+        entries.append(
+            ScoutEntry(pool=parsed, report=screen_token(parsed.mint, client, rpc=rpc, rugcheck=rugcheck))
+        )
+        if len(entries) >= limit:
+            break
+    return ScoutBrief(
+        generated_at=generated_at,
+        pools_seen=pools_seen,
+        tokens_screened=len(entries),
+        entries=entries,
+    )
+
+
+def _group(brief: ScoutBrief) -> dict[str, list[ScoutEntry]]:
+    groups: dict[str, list[ScoutEntry]] = {"AVOID": [], "WATCH": [], "SAFE": []}
+    for entry in brief.entries:
+        groups[entry.report.verdict].append(entry)
+    return groups
+
+
+def render_brief_markdown(brief: ScoutBrief) -> str:
+    lines = [
+        "# Solana New-Pool Scout — Daily Brief",
+        "",
+        f"Generated {brief.generated_at} UTC · "
+        f"{brief.pools_seen} new pools seen, {brief.tokens_screened} tokens screened.",
+        "",
+    ]
+    if brief.error:
+        lines += [f"Scout failed: {brief.error}", ""]
+        return "\n".join(lines)
+    if not brief.entries:
+        lines.append("No new pools to screen.")
+        return "\n".join(lines)
+    for verdict in ("AVOID", "WATCH", "SAFE"):
+        group = _group(brief)[verdict]
+        if not group:
+            continue
+        lines.append(f"## {verdict.title()} ({len(group)})")
+        lines.append("")
+        for entry in group:
+            pool, report = entry.pool, entry.report
+            gate, _ = decide(report)
+            lines.append(
+                f"### {pool.symbol} — `{pool.mint}`"
+            )
+            lines.append(
+                f"Pool: {pool.pool_name} · reserve ${pool.reserve_usd:,.2f} · "
+                f"created {pool.pool_created_at or 'unknown'}"
+            )
+            lines.append(f"Verdict: **{report.verdict}** · Gate: {gate}")
+            lines.append(plain_summary(report))
+            for name in deciding_checks(report):
+                status, detail = report.checks[name]
+                lines.append(f"- {plain_reason(name, status)} ({detail})")
+            lines.append("")
+    lines += [
+        f"_{ATTRIBUTION} · Daily brief — screens only. Nothing here is bought or published._",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_brief_json(brief: ScoutBrief) -> dict:
+    return {
+        "generated_at": brief.generated_at,
+        "pools_seen": brief.pools_seen,
+        "tokens_screened": brief.tokens_screened,
+        "error": brief.error,
+        "entries": [
+            {
+                "mint": entry.pool.mint,
+                "symbol": entry.pool.symbol,
+                "pool_address": entry.pool.pool_address,
+                "pool_name": entry.pool.pool_name,
+                "reserve_usd": entry.pool.reserve_usd,
+                "pool_created_at": entry.pool.pool_created_at,
+                "verdict": entry.report.verdict,
+                "gate": decide(entry.report)[0],
+                "plain_summary": plain_summary(entry.report),
+                "checks": {
+                    name: {"status": status, "detail": detail}
+                    for name, (status, detail) in entry.report.checks.items()
+                },
+                "sources": entry.report.sources,
+            }
+            for entry in brief.entries
+        ],
+        "attribution": ATTRIBUTION,
+    }
