@@ -1,0 +1,4 @@
+# Stdlib only — no runtime dependencies.
+# The CoinGecko client uses urllib on purpose: the official SDK refuses
+# keyless calls, and the scaffold must run on the public tier with no key.
+# (Optional, once the Analyst key is claimed: pip install coingecko_sdk)
