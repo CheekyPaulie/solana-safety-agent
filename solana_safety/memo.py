@@ -14,11 +14,16 @@ the sources list, and attribution. No invented numbers: a check that
 did not run says so, and the verdict says WATCH, never SAFE. The memo
 also shows the gate decision, which re-validates the checks itself and
 never trusts the verdict label.
+
+Dot review fix (Dec 7): the memo derives its verdict, its plain-words
+summary, and its "why" list from the coerced checks — never from
+`report.verdict`. A forged SAFE hiding a FAIL prints AVOID here, and a
+malformed check entry becomes UNKNOWN instead of crashing the render.
 """
 
 from __future__ import annotations
 
-from .checks import SafetyReport
+from .checks import SafetyReport, derived_verdict, evidence_checks
 from .gate import decide
 
 ATTRIBUTION = (
@@ -84,38 +89,63 @@ def plain_reason(check_name: str, status: str) -> str:
 
 def deciding_checks(report: SafetyReport) -> list[str]:
     """Checks that decided the verdict: every FAIL first, then every
-    WATCH/UNKNOWN, in check order. Empty for a clean SAFE."""
-    fails = [n for n, (s, _) in report.checks.items() if s == "FAIL"]
-    others = [n for n, (s, _) in report.checks.items() if s in ("WATCH", "UNKNOWN")]
+    WATCH/UNKNOWN, in check order. Empty for a clean SAFE. Runs on the
+    coerced checks, so a missing or malformed entry shows up as an
+    UNKNOWN decider instead of crashing the render."""
+    evidence = evidence_checks(report)
+    fails = [n for n, (s, _) in evidence.items() if s == "FAIL"]
+    others = [n for n, (s, _) in evidence.items() if s in ("WATCH", "UNKNOWN")]
     return fails + others
 
 
 def plain_summary(report: SafetyReport) -> str:
-    """One paragraph in plain words."""
-    if report.verdict == "SAFE":
+    """One paragraph in plain words, derived from the gate decision and
+    the coerced checks — never from report.verdict, so a forged SAFE
+    cannot make the memo say "every check passed"."""
+    decision, _ = decide(report)
+    evidence = evidence_checks(report)
+    fails = [n for n, (s, _) in evidence.items() if s == "FAIL"]
+    others = [n for n, (s, _) in evidence.items() if s in ("WATCH", "UNKNOWN")]
+    if decision == "APPROVED":
         return (
             "Looks clean. Every check passed — the token is listed, "
             "liquid, spread out, and shows no rug signals. Still do "
             "your own research: a clean memo is a snapshot, not a guarantee."
         )
-    deciders = deciding_checks(report)
-    first = plain_reason(deciders[0], report.checks[deciders[0]][0]) if deciders else ""
-    if report.verdict == "AVOID":
+    if decision == "HELD":
+        first = (
+            plain_reason(others[0], evidence[others[0]][0])
+            if others
+            else "Something in this report needs a closer look."
+        )
+        return (
+            "Mostly fine, but something needs a closer look. " + first +
+            " Treat it with caution until that clears up."
+        )
+    # BLOCKED: a FAIL, or a missing/misshapen check.
+    if fails:
+        first = plain_reason(fails[0], "FAIL")
         return (
             "Don't touch this one on current evidence. " + first +
             " The details below show exactly what failed."
         )
+    first = (
+        plain_reason(others[0], evidence[others[0]][0])
+        if others
+        else "A check in this report never ran."
+    )
     return (
-        "Mostly fine, but something needs a closer look. " + first +
-        " Treat it with caution until that clears up."
+        "This report is incomplete — something never ran, so nothing "
+        "here can be trusted yet. " + first
     )
 
 
 def what_would_change(report: SafetyReport) -> list[str]:
     """One concrete condition per blocking check."""
     out = []
+    evidence = evidence_checks(report)
     for name in deciding_checks(report):
-        status, _ = report.checks[name]
+        status, _ = evidence[name]
         label = name.replace("_", " ")
         if status == "UNKNOWN":
             out.append(f"{label}: get the data — {WHAT_WOULD_CHANGE[name]} would let this check run")
@@ -134,11 +164,13 @@ def what_would_change(report: SafetyReport) -> list[str]:
 
 def render_markdown(report: SafetyReport) -> str:
     decision, gate_reasons = decide(report)
+    verdict, _ = derived_verdict(report)
+    evidence = evidence_checks(report)
     deciders = deciding_checks(report)
     lines = [
         f"# Solana Safety Memo — `{report.mint}`",
         "",
-        f"**Verdict: {report.verdict}**",
+        f"**Verdict: {verdict}**",
         "",
         f"**Gate: {decision}** — {gate_reasons[0] if gate_reasons else ''}",
         "",
@@ -151,7 +183,7 @@ def render_markdown(report: SafetyReport) -> str:
     ]
     if deciders:
         for name in deciders:
-            status, detail = report.checks[name]
+            status, detail = evidence[name]
             lines.append(f"- {plain_reason(name, status)} ({detail})")
     else:
         lines.append("- All 8 checks passed — see the table below for the evidence.")
@@ -159,7 +191,7 @@ def render_markdown(report: SafetyReport) -> str:
     for item in what_would_change(report):
         lines.append(f"- {item}")
     lines += ["", "## Checks", "", "| Check | Status | Evidence | Source |", "|---|---|---|---|"]
-    for name, (status, detail) in report.checks.items():
+    for name, (status, detail) in evidence.items():
         source = (report.check_sources or {}).get(name, "")
         source_cell = f"[link]({source})" if source else "—"
         lines.append(f"| {name.replace('_', ' ')} | {status} | {detail} | {source_cell} |")
@@ -176,17 +208,19 @@ def render_markdown(report: SafetyReport) -> str:
 
 def render_json(report: SafetyReport) -> dict:
     decision, gate_reasons = decide(report)
+    verdict, reasons = derived_verdict(report)
+    evidence = evidence_checks(report)
     deciders = deciding_checks(report)
     return {
         "mint": report.mint,
-        "verdict": report.verdict,
+        "verdict": verdict,
         "plain_summary": plain_summary(report),
         "why": [
             {
                 "check": name,
-                "status": report.checks[name][0],
-                "plain": plain_reason(name, report.checks[name][0]),
-                "evidence": report.checks[name][1],
+                "status": evidence[name][0],
+                "plain": plain_reason(name, evidence[name][0]),
+                "evidence": evidence[name][1],
             }
             for name in deciders
         ],
@@ -198,9 +232,9 @@ def render_json(report: SafetyReport) -> dict:
                 "detail": detail,
                 "source": (report.check_sources or {}).get(name, ""),
             }
-            for name, (status, detail) in report.checks.items()
+            for name, (status, detail) in evidence.items()
         },
-        "reasons": report.reasons,
+        "reasons": reasons,
         "sources": report.sources,
         "attribution": ATTRIBUTION,
     }

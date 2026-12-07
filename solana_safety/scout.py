@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from .checks import SafetyReport, screen_token
+from .checks import SafetyReport, derived_verdict, evidence_checks, screen_token
 from .gate import decide
 from .memo import ATTRIBUTION, deciding_checks, plain_reason, plain_summary
 
@@ -132,9 +132,14 @@ def scout_new_pools(
 
 
 def _group(brief: ScoutBrief) -> dict[str, list[ScoutEntry]]:
+    """Bucket entries by the DERIVED verdict (recomputed from the
+    coerced checks), never by report.verdict — Dot review, Dec 7: a
+    forged label must not put a token under the wrong header, and an
+    unexpected verdict value must not crash the brief with KeyError
+    (derived verdicts are always AVOID / WATCH / SAFE)."""
     groups: dict[str, list[ScoutEntry]] = {"AVOID": [], "WATCH": [], "SAFE": []}
     for entry in brief.entries:
-        groups[entry.report.verdict].append(entry)
+        groups[derived_verdict(entry.report)[0]].append(entry)
     return groups
 
 
@@ -160,7 +165,9 @@ def render_brief_markdown(brief: ScoutBrief) -> str:
         lines.append("")
         for entry in group:
             pool, report = entry.pool, entry.report
+            verdict, _ = derived_verdict(report)
             gate, _ = decide(report)
+            evidence = evidence_checks(report)
             lines.append(
                 f"### {pool.symbol} — `{pool.mint}`"
             )
@@ -168,10 +175,10 @@ def render_brief_markdown(brief: ScoutBrief) -> str:
                 f"Pool: {pool.pool_name} · reserve ${pool.reserve_usd:,.2f} · "
                 f"created {pool.pool_created_at or 'unknown'}"
             )
-            lines.append(f"Verdict: **{report.verdict}** · Gate: {gate}")
+            lines.append(f"Verdict: **{verdict}** · Gate: {gate}")
             lines.append(plain_summary(report))
             for name in deciding_checks(report):
-                status, detail = report.checks[name]
+                status, detail = evidence[name]
                 lines.append(f"- {plain_reason(name, status)} ({detail})")
             lines.append("")
     lines += [
@@ -195,12 +202,12 @@ def render_brief_json(brief: ScoutBrief) -> dict:
                 "pool_name": entry.pool.pool_name,
                 "reserve_usd": entry.pool.reserve_usd,
                 "pool_created_at": entry.pool.pool_created_at,
-                "verdict": entry.report.verdict,
+                "verdict": derived_verdict(entry.report)[0],
                 "gate": decide(entry.report)[0],
                 "plain_summary": plain_summary(entry.report),
                 "checks": {
                     name: {"status": status, "detail": detail}
-                    for name, (status, detail) in entry.report.checks.items()
+                    for name, (status, detail) in evidence_checks(entry.report).items()
                 },
                 "sources": entry.report.sources,
             }

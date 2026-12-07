@@ -26,6 +26,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from . import config
 from .coingecko_client import CoinGeckoClient
 
 CHECK_NAMES = (
@@ -153,6 +154,25 @@ def _verdict(checks: dict[str, tuple[str, str]]) -> tuple[str, list[str]]:
     return "SAFE", ["all 8 checks passed"]
 
 
+def evidence_checks(report: SafetyReport) -> dict[str, tuple[str, str]]:
+    """The 8 named checks, coerced: a missing entry, a wrong shape, or
+    an unrecognized status becomes UNKNOWN ("no evidence"). Extra keys
+    are dropped here — the gate still sees them, but the memo and the
+    brief only ever reason about the 8 named checks."""
+    return {
+        name: _coerce_check(name, (report.checks or {}).get(name))
+        for name in CHECK_NAMES
+    }
+
+
+def derived_verdict(report: SafetyReport) -> tuple[str, list[str]]:
+    """The verdict re-derived from the coerced checks, never the
+    report's own verdict label. In the normal flow (reports built by
+    screen_token) this agrees with report.verdict exactly; for a
+    forged or hand-built report it is the honest one."""
+    return _verdict(evidence_checks(report))
+
+
 # -- checks ----------------------------------------------------------
 
 _BASE58 = set("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
@@ -185,6 +205,18 @@ def _num(value, default: float = 0.0) -> float:
         return default
 
 
+def _pct(value) -> float | None:
+    """Parse a number that may arrive as a string, else None. Unlike
+    _num, this does NOT invent a zero: callers that need to tell
+    "genuinely 0" apart from "unreadable" use this (Dot review, Dec 7:
+    defaulting to 0 let unparseable holder percentages PASS and a
+    missing RugCheck score print as "score 0")."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _assess_mint_freeze(account) -> tuple[str, str]:
     """Authorities still held are a known caution, not proof of malice
     (USDC legitimately keeps both) — so set authorities are WATCH,
@@ -213,17 +245,20 @@ def _assess_holders(holders_data) -> tuple[str, str]:
     holders = (holders_data.get("data") or {}).get("attributes", {}).get("holders")
     if not holders:
         return ("UNKNOWN", "holder data missing — CoinGecko has no top holders for this token")
-    top = sorted(holders, key=lambda h: _num(h.get("percentage")), reverse=True)
-    top10 = sum(_num(h.get("percentage")) for h in top[:10])
-    top1 = _num(top[0].get("percentage"))
-    label = top[0].get("label")
+    parsed = [(_pct(h.get("percentage")), h) for h in holders]
+    if not any(p is not None for p, _ in parsed):
+        return ("UNKNOWN", "holder data unreadable — no holder percentages parsed from CoinGecko data")
+    top = sorted(parsed, key=lambda ph: ph[0] or 0.0, reverse=True)
+    top10 = sum(p or 0.0 for p, _ in top[:10])
+    top1, top1_holder = top[0]
+    label = top1_holder.get("label")
     detail = f"top 10 hold {top10:.1f}%"
-    if top1:
+    if top1 is not None:
         detail += f", top holder {top1:.1f}%"
         if label:
             detail += f" ({label})"
     detail += " — data: CoinGecko"
-    if top1 > 50:
+    if top1 is not None and top1 > 50:
         return ("FAIL", detail + " — one holder controls a majority")
     if top10 > 70:
         return ("FAIL", detail + " — heavily concentrated")
@@ -243,7 +278,13 @@ def _assess_liquidity(pools_data) -> tuple[str, str]:
         return ("FAIL", "no pools on CoinGecko Solana — no market to trade in")
     best = max(pools, key=lambda p: _num((p.get("attributes") or {}).get("reserve_in_usd")))
     attrs = best.get("attributes") or {}
-    reserve = _num(attrs.get("reserve_in_usd"))
+    reserve = _pct(attrs.get("reserve_in_usd"))
+    if reserve is None:
+        return (
+            "UNKNOWN",
+            f"deepest pool {attrs.get('name', '?')} reserve unreadable — "
+            "CoinGecko reserve did not parse",
+        )
     detail = (
         f"deepest pool {attrs.get('name', '?')} holds ${reserve:,.0f} "
         f"across {len(pools)} pool(s) — data: CoinGecko"
@@ -310,11 +351,12 @@ def _assess_trades(trades_data) -> tuple[str, str]:
     trades = trades_data.get("data") or []
     if not trades:
         return ("FAIL", "no recent trades on CoinGecko — market looks dead")
-    buys = sum(1 for t in trades if (t.get("attributes") or {}).get("kind") == "buy")
-    sells = sum(1 for t in trades if (t.get("attributes") or {}).get("kind") == "sell")
+    kinds = [str((t.get("attributes") or {}).get("kind") or "").lower() for t in trades]
+    buys = sum(1 for kind in kinds if kind == "buy")
+    sells = sum(1 for kind in kinds if kind == "sell")
     total = buys + sells
     if total == 0:
-        return ("UNKNOWN", "trade data unreadable — no buy/sell kinds in CoinGecko data")
+        return ("UNKNOWN", "trade data unreadable — no recognizable buy/sell kinds in CoinGecko data")
     sell_share = sells / total * 100
     buy_share = buys / total * 100
     detail = f"{len(trades)} recent trades: {buys} buys / {sells} sells — data: CoinGecko"
@@ -335,9 +377,14 @@ def _assess_categories(coin_data) -> tuple[str, str]:
         return ("UNKNOWN", "coin data unreadable — CoinGecko coins/{id} malformed")
     categories = coin_data.get("categories") or []
     rank = coin_data.get("market_cap_rank")
+    if not categories:
+        detail = "listed on CoinGecko but no categories — nothing to compare against"
+        if rank:
+            detail += f" — market-cap rank #{rank}"
+        detail += " — data: CoinGecko"
+        return ("WATCH", detail)
     detail = "listed on CoinGecko"
-    if categories:
-        detail += f" — categories: {', '.join(categories[:3])}"
+    detail += f" — categories: {', '.join(categories[:3])}"
     if rank:
         detail += f" — market-cap rank #{rank}"
     detail += " — data: CoinGecko"
@@ -355,12 +402,16 @@ def _assess_honeypot(report_data) -> tuple[str, str]:
     risks = report_data.get("risks") or []
     danger = [r for r in risks if isinstance(r, dict) and (r.get("level") or "").lower() == "danger"]
     warn = [r for r in risks if isinstance(r, dict) and (r.get("level") or "").lower() == "warn"]
-    score = _num(report_data.get("score_normalised"), _num(report_data.get("score")))
-    detail = f"RugCheck score {score:.0f}"
+    # A score that was never in the report must never be printed as 0
+    # (Dot review, Dec 7: "RugCheck score 0" is an invented number).
+    score = _pct(report_data.get("score_normalised"))
+    if score is None:
+        score = _pct(report_data.get("score"))
+    detail = f"RugCheck score {score:.0f}" if score is not None else "RugCheck score not reported"
     if danger:
         names = ", ".join(str(r.get("name", "?")) for r in danger[:3])
         return ("FAIL", detail + f" — danger risk(s): {names} — data: RugCheck")
-    if warn or score >= 50:
+    if warn or (score is not None and score >= 50):
         names = ", ".join(str(r.get("name", "?")) for r in warn[:3])
         extra = f" — warn risk(s): {names}" if names else ""
         return ("WATCH", detail + extra + " — data: RugCheck")
@@ -512,7 +563,7 @@ def screen_token(
     pools_data = pools_result.data if pools_result.ok else None
 
     checks["mint_freeze_authority"] = _check_mint_freeze(mint, rpc)
-    rpc_url = "https://api.mainnet-beta.solana.com"
+    rpc_url = config.solana_rpc_url()
     sources.append(f"{rpc_url} (getAccountInfo)")
     check_sources["mint_freeze_authority"] = rpc_url
 

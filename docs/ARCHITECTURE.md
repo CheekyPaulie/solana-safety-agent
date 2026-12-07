@@ -11,8 +11,8 @@ solana_safety/
   rugcheck_client.py      RugCheck report client (Dec 8)
   checks.py               8 Solana checks, _verdict, strict status parser
   gate.py                 decide(): all-8-PASS enforcement, never trusts labels (Dec 8)
-  memo.py                 markdown/JSON memo rendering (Dec 9: plain words, why, what-would-change, per-check source links)
-  scout.py                new-pool scout: newest pools -> screened brief, AVOID/WATCH/SAFE (Dec 10)
+  memo.py                 markdown/JSON memo rendering (Dec 9: plain words, why, what-would-change, per-check source links; Dec 7 Dot fix: derives verdict from checks, never the label)
+  scout.py                new-pool scout: newest pools -> screened brief, AVOID/WATCH/SAFE (Dec 10; Dec 7 Dot fix: groups by derived verdict)
   fixtures.py             known-good mints (WSOL, USDC) — constants, not results
 tests/
   test_verdict_completeness.py   verdict discipline, ported from Trident Dec 6
@@ -95,6 +95,19 @@ Decisions made Dec 7 (see `tests/fixtures/README.md` for evidence):
 - **Gate** (`gate.py`, `decide()`): APPROVED only on all-8-PASS;
   any FAIL, missing, or misshapen check is BLOCKED; WATCH/UNKNOWN is
   HELD. It never reads the verdict label — a forged SAFE is BLOCKED.
+- **Memo/brief never trust the label either** (Dot review fix, Dec 7):
+  `checks.evidence_checks()` coerces the 8 named checks (missing /
+  wrong shape / unrecognized status → UNKNOWN) and
+  `derived_verdict()` re-runs `_verdict` on them; the memo and the
+  scout group by that derived verdict. A forged SAFE hiding a FAIL
+  prints AVOID, and a malformed entry renders as UNKNOWN instead of
+  crashing the render.
+- **No invented zeros** (Dot review fix, Dec 7): `_pct()` returns
+  None for unparseable numbers, where `_num()` defaults to 0.0.
+  Assessors use `_pct` wherever 0 and "unreadable" must stay apart:
+  a missing RugCheck score is "not reported", never "score 0"; a
+  missing pool reserve is UNKNOWN, never FAIL on $0; holder
+  percentages that all fail to parse are UNKNOWN, never PASS on 0.0%.
 - **New-pool scout (Dec 10)** takes `get_new_pools()` page 1, parses
   each pool's base-token mint (`solana_<mint>`, symbol from `included`
   or the pool name), dedupes by mint, applies the `--min-liquidity`

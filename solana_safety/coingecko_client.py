@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
@@ -48,8 +49,7 @@ class CoinGeckoClient:
     def _get(self, path: str, params: dict | None = None) -> CoinGeckoResult:
         url = f"{self.base_url}{path}"
         if params:
-            query = "&".join(f"{k}={v}" for k, v in params.items())
-            url = f"{url}?{query}"
+            url = f"{url}?{urllib.parse.urlencode(params)}"
         headers = {
             "Accept": "application/json",
             "User-Agent": "solana-safety-agent/0.1 (Long Tail hackathon)",
