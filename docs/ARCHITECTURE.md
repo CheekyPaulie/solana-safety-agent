@@ -7,12 +7,18 @@ agent.py                  CLI: smoke | memo <mint> [--json]
 solana_safety/
   config.py               .env loading, demo/pro tier, base URLs, network id
   coingecko_client.py     stdlib urllib client; 401 -> needs_key, never a crash
+  solana_rpc.py           Solana JSON-RPC getAccountInfo + mint parsing (Dec 8)
+  rugcheck_client.py      RugCheck report client (Dec 8)
   checks.py               8 Solana checks, _verdict, strict status parser
+  gate.py                 decide(): all-8-PASS enforcement, never trusts labels (Dec 8)
   memo.py                 markdown/JSON memo rendering (Dec 9 fills in reasons)
   fixtures.py             known-good mints (WSOL, USDC) — constants, not results
 tests/
   test_verdict_completeness.py   verdict discipline, ported from Trident Dec 6
   test_client_errors.py          mocked 401/429 + header selection
+  test_checks_port.py            Dec 8 checks vs captured fixtures + rule logic
+  test_gate.py                   gate: forged SAFE blocked, all-PASS approved
+  fixtures/                      real captured responses, Dec 7 (see its README)
 ```
 
 ## The completeness contract (inherited from Trident, Dec 6)
@@ -47,32 +53,47 @@ tests/
 | honeypot | `honeypot` | TBD — see below |
 | — | `recent_trades` | pool trades (key) |
 
-## What Dec 8 needs from this scaffold
+## Dec 8 port — DONE Dec 7 (a day early)
 
-1. `solana_safety/checks.py` — replace the 7 `_stub()` entries with
-   real implementations, one per check, using `CoinGeckoClient`.
-   Keep the verdict function and its tests untouched.
-2. `solana_safety/coingecko_client.py` — already has every endpoint
-   Dec 8 needs. Add retry/backoff on 429 if the Analyst key is in.
-3. `.env` — Analyst key **claimed Dec 7** (Pro API, until Dec 31).
-   Pools verified keyed via the helper; OHLCV, trades and top holders
-   still need live verification at Dec 8 (the helper has no commands
-   for those three — verify against the keyed client + fixtures, and
-   re-check live Dec 11). Without a key, 5 of the 8 checks 401
-   (see docs/COINGECKO_SETUP.md).
-4. Gate (Dec 8, with the port): `parse_statuses()` + all-PASS
-   enforcement in the decision step, same shape as Trident's
-   `decide()`.
+All 8 checks are implemented in `checks.py` as pure `_assess_*`
+functions over fetched data plus thin live wrappers, so the rules are
+testable offline against `tests/fixtures/` (72 tests pass). Thresholds,
+with Dec 7 calibration points:
 
-## Open questions for Dec 8
+- `mint_freeze_authority` — Solana RPC `getAccountInfo`, 82-byte mint
+  layout, options at offsets 0 and 46. Both renounced = PASS; either
+  held = WATCH (USDC legitimately keeps both — never FAIL on
+  authorities alone). WSOL PASS, USDC WATCH, verified vs RugCheck.
+- `holder_concentration` — CoinGecko top holders: top-10 share
+  ≤50% PASS, 50–70% WATCH, >70% or a single holder >50% FAIL.
+  WSOL 59.6% = WATCH (top holder is an LP), USDC 42.4% = PASS.
+- `liquidity` — deepest single pool reserve: ≥$500k PASS,
+  $50k–500k WATCH, <$50k or no pools FAIL.
+- `price_history` — 24h close-to-close from daily candles (sorted
+  oldest-first; CoinGecko returns newest-first): ≤-50% FAIL,
+  -50..-30% or >+50% WATCH, else PASS. Source is the deepest
+  stable-pair pool's OHLCV by pool ADDRESS; token OHLCV is the
+  fallback (WSOL's "most liquid pool" is a 2-day-old memecoin pool
+  with only 2 daily candles).
+- `recent_trades` — last 300 token-wide trades: empty = FAIL,
+  buy/sell imbalance >80% either way = WATCH, else PASS.
+- `categories_comparables` — `coins/{coin_id}` from token info's
+  `coingecko_coin_id`; no coin page = WATCH. If token info itself
+  failed, the coin id is unknown so this is UNKNOWN, not WATCH.
+- `honeypot` — RugCheck report: rugged or a danger-level risk =
+  FAIL; warn risk or normalised score ≥50 = WATCH; else PASS.
+  No RugCheck coverage = UNKNOWN.
 
-- **Honeypot source.** CoinGecko's onchain API has no direct honeypot
-  flag. Candidates: GoPlus Solana token-security API, or DexScreener
-  pair data (honeypot flags live there). Decide Dec 8; until then the
-  check is UNKNOWN, never guessed.
-- **Mint/freeze authority.** CoinGecko token info does not carry it.
-  Source is Solana RPC (`getAccountInfo` on the mint) or the token
-  metadata program. `SOLANA_RPC_URL` is in `.env.example` for this.
+Decisions made Dec 7 (see `tests/fixtures/README.md` for evidence):
+- **Honeypot source = RugCheck.** GoPlus's Solana endpoints 404
+  keyless (both `/api/v1/solana/token_security/{mint}` and
+  `/api/v1/token_security/101/{mint}`); RugCheck works keyless and
+  returns `rugged`, score, and levelled risks.
+- **Pool OHLCV/trades take the pool ADDRESS**, not the `solana_...`
+  id — the id 404s. The helper and client are fixed to the address.
+- **Gate** (`gate.py`, `decide()`): APPROVED only on all-8-PASS;
+  any FAIL, missing, or misshapen check is BLOCKED; WATCH/UNKNOWN is
+  HELD. It never reads the verdict label — a forged SAFE is BLOCKED.
 - **New-pool scout (Dec 10)** reuses the same checks against
   `get_new_pools()` + the megafilter endpoint.
 

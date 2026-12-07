@@ -25,13 +25,16 @@ from . import config
 @dataclass
 class CoinGeckoResult:
     """One API call's outcome. `needs_key` means: this endpoint answered
-    401 on the keyless tier — the data exists, we just need a key."""
+    401 on the keyless tier — the data exists, we just need a key.
+    `status_code` is the HTTP status (200 on success); checks use it to
+    tell a 404 ("no coverage for this token") apart from other errors."""
 
     ok: bool
     data: dict | list | None = None
     error: str | None = None
     needs_key: bool = False
     source_url: str = ""
+    status_code: int | None = None
 
 
 class CoinGeckoClient:
@@ -61,6 +64,7 @@ class CoinGeckoClient:
                     ok=True,
                     data=json.loads(resp.read().decode("utf-8")),
                     source_url=url,
+                    status_code=resp.status,
                 )
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")[:300]
@@ -76,15 +80,20 @@ class CoinGeckoClient:
                         f"per-minute quota is exhausted. {body}"
                     ),
                     source_url=url,
+                    status_code=exc.code,
                 )
             if exc.code == 429:
                 return CoinGeckoResult(
                     ok=False,
                     error=f"429: rate limited by CoinGecko. {body}",
                     source_url=url,
+                    status_code=exc.code,
                 )
             return CoinGeckoResult(
-                ok=False, error=f"HTTP {exc.code}: {body}", source_url=url
+                ok=False,
+                error=f"HTTP {exc.code}: {body}",
+                source_url=url,
+                status_code=exc.code,
             )
         except urllib.error.URLError as exc:
             return CoinGeckoResult(
@@ -125,25 +134,46 @@ class CoinGeckoClient:
             {"page": page},
         )
 
-    def get_pool(self, pool_id: str) -> CoinGeckoResult:
-        """Single pool. 401 keyless — needs a key."""
+    def get_pool(self, pool_address: str) -> CoinGeckoResult:
+        """Single pool, by pool ADDRESS (attributes.address), not the
+        solana_... id — the id 404s. 401 keyless — needs a key."""
         return self._get(
-            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/pools/{pool_id}"
+            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/pools/{pool_address}"
         )
 
     def get_pool_ohlcv(
-        self, pool_id: str, timeframe: str = "day", limit: int = 30
+        self, pool_address: str, timeframe: str = "day", limit: int = 30
     ) -> CoinGeckoResult:
-        """Pool OHLCV. 401 keyless — needs a key."""
+        """Pool OHLCV by pool ADDRESS (see get_pool). 401 keyless."""
         return self._get(
-            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/pools/{pool_id}/ohlcv/{timeframe}",
+            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/pools/{pool_address}/ohlcv/{timeframe}",
             {"aggregate": 1, "limit": limit},
         )
 
-    def get_pool_trades(self, pool_id: str) -> CoinGeckoResult:
-        """Recent pool trades. 401 keyless — needs a key."""
+    def get_pool_trades(self, pool_address: str) -> CoinGeckoResult:
+        """Recent pool trades, by pool ADDRESS (see get_pool).
+        401 keyless — needs a key."""
         return self._get(
-            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/pools/{pool_id}/trades"
+            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/pools/{pool_address}/trades"
+        )
+
+    def get_token_ohlcv(
+        self, mint: str, timeframe: str = "day", limit: int = 30
+    ) -> CoinGeckoResult:
+        """Token OHLCV from its most liquid pool. 401 keyless — needs
+        a key. Note: for WSOL the "most liquid pool" is a 2-day-old
+        memecoin pool, so price_history prefers a stable-pair pool's
+        OHLCV and uses this only as a fallback."""
+        return self._get(
+            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/tokens/{mint}/ohlcv/{timeframe}",
+            {"aggregate": 1, "limit": limit},
+        )
+
+    def get_token_trades(self, mint: str) -> CoinGeckoResult:
+        """Recent trades across all of a token's pools (last 300).
+        401 keyless — needs a key."""
+        return self._get(
+            f"/onchain/networks/{config.SOLANA_NETWORK_ID}/tokens/{mint}/trades"
         )
 
     def get_top_holders(self, mint: str) -> CoinGeckoResult:

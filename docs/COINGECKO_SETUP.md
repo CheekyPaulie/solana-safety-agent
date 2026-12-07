@@ -108,9 +108,17 @@ Verified live Dec 7 via the helper (`coingecko.py`):
 local `.env` as `COINGECKO_API_KEY` with `COINGECKO_API_TIER=pro`
 (see `.env.example`). Never commit `.env` or any key.
 
-**Still to verify (Dec 8):** pool OHLCV, pool trades, and top holders
-— the helper has no commands for those three, so the port verifies
-them against the keyed client and the Dec 11 live pass.
+**Verified Dec 8 (port day, landed Dec 7):** the helper now also has
+`holders`, `ohlcv` (token-level), `trades` (token-level) and
+`pool-ohlcv` (by pool address) — all read-only, same credential.
+Top holders, token OHLCV, token trades and pool OHLCV are all verified
+keyed, with fixtures captured in `tests/fixtures/`. Two endpoint
+gotchas, both verified live: (1) pool OHLCV/trades take the pool
+ADDRESS, not the `solana_...` id — the id 404s; (2) token OHLCV
+returns the most liquid pool's candles, which for WSOL is a 2-day-old
+memecoin pool — price history uses the deepest stable-pair pool
+instead. Top holders is a Beta endpoint; WSOL and USDC both return
+data for it.
 
 ## 6. Rate limits
 

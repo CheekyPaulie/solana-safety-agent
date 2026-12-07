@@ -5,9 +5,10 @@
     python agent.py memo <mint>      # print a sourced SAFE / WATCH / AVOID memo
     python agent.py memo <mint> --json
 
-Dec 7 scaffold: `token_info` runs live; the other 7 checks are UNKNOWN
-stubs that land Dec 8. A memo therefore says WATCH until the port lands
-— it never claims SAFE on missing data.
+Dec 8 port landed Dec 7: all 8 checks run live (CoinGecko Analyst key
+for the five key-gated endpoints, Solana RPC for authorities, RugCheck
+for honeypot). A memo says WATCH until every check passes — it never
+claims SAFE on missing data.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ def cmd_smoke(client: CoinGeckoClient) -> int:
     )
     if not ping.ok or not info.ok:
         return 1
-    print("Smoke test passed. Pools/OHLCV/trades need the Analyst key (claim by Dec 12).")
+    print("Smoke test passed. Pools/OHLCV/trades/holders need the Analyst key (claimed Dec 7).")
     return 0
 
 
