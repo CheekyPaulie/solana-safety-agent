@@ -73,7 +73,7 @@ UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 
 - Dec 7 — scaffold: structure, client, MCP + SKILL, verdict discipline
 - Dec 8 — port Safety's 8 checks to Solana via CoinGecko (**done Dec 7**, a day early)
-- Dec 9 — memo generator with plain-language reasons + source links
+- Dec 9 — memo generator with plain-language reasons + source links (**done Dec 7**, 86 tests)
 - Dec 10 — new-pool scout mode (daily brief, no auto-posting)
 - Dec 11 — live fixtures: WSOL, USDC (known-good), thin/rugged token (known-bad)
 - Dec 12 — Analyst claim deadline; README polish, screenshots

@@ -62,6 +62,9 @@ class SafetyReport:
     checks: dict[str, tuple[str, str]] = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
     sources: list[str] = field(default_factory=list)
+    # check name -> the URL its evidence came from (Dec 9 memo links
+    # each check row to its own source).
+    check_sources: dict[str, str] = field(default_factory=dict)
 
 
 def _safe_detail(detail) -> str:
@@ -483,56 +486,74 @@ def screen_token(
             sources=[],
         )
     sources: list[str] = []
+    check_sources: dict[str, str] = {}
     checks: dict[str, tuple[str, str]] = {}
 
     info = client.get_token_info(mint)
     checks["token_info"] = _token_info_from(info)
-    sources.append(info.source_url or f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}")
+    token_info_url = (
+        info.source_url
+        or f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}"
+    )
+    sources.append(token_info_url)
+    check_sources["token_info"] = token_info_url
     coin_id = None
     if info.ok:
         coin_id = ((info.data or {}).get("data", {}).get("attributes", {}) or {}).get("coingecko_coin_id")
 
     pools_result = client.get_token_pools(mint)
-    sources.append(
+    pools_url = (
         pools_result.source_url
         or f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}/pools"
     )
+    sources.append(pools_url)
+    check_sources["liquidity"] = pools_url
     checks["liquidity"] = _check_liquidity(pools_result)
     pools_data = pools_result.data if pools_result.ok else None
 
     checks["mint_freeze_authority"] = _check_mint_freeze(mint, rpc)
-    sources.append("https://api.mainnet-beta.solana.com (getAccountInfo)")
+    rpc_url = "https://api.mainnet-beta.solana.com"
+    sources.append(f"{rpc_url} (getAccountInfo)")
+    check_sources["mint_freeze_authority"] = rpc_url
 
     checks["holder_concentration"] = _check_holders(mint, client)
     holders_url = f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}/top_holders"
     sources.append(holders_url)
+    check_sources["holder_concentration"] = holders_url
 
     checks["price_history"] = _check_price_history(mint, client, pools_data)
     picked = _pick_price_pool(pools_data)
     if picked is not None:
-        sources.append(
-            f"https://api.coingecko.com/api/v3/onchain/networks/solana/pools/{picked[0]}/ohlcv/day"
-        )
+        ohlcv_url = f"https://api.coingecko.com/api/v3/onchain/networks/solana/pools/{picked[0]}/ohlcv/day"
     else:
-        sources.append(
-            f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}/ohlcv/day"
-        )
+        ohlcv_url = f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}/ohlcv/day"
+    sources.append(ohlcv_url)
+    check_sources["price_history"] = ohlcv_url
 
     checks["recent_trades"] = _check_trades(mint, client)
-    sources.append(
-        f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}/trades"
-    )
+    trades_url = f"https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/{mint}/trades"
+    sources.append(trades_url)
+    check_sources["recent_trades"] = trades_url
 
     checks["categories_comparables"] = _check_categories(coin_id, client, token_info_ok=info.ok)
     if coin_id:
-        sources.append(f"https://api.coingecko.com/api/v3/coins/{coin_id}")
+        coin_url = f"https://api.coingecko.com/api/v3/coins/{coin_id}"
+        sources.append(coin_url)
+        check_sources["categories_comparables"] = coin_url
 
     checks["honeypot"] = _check_honeypot(mint, rugcheck)
-    sources.append(f"https://api.rugcheck.xyz/v1/tokens/{mint}/report")
+    rugcheck_url = f"https://api.rugcheck.xyz/v1/tokens/{mint}/report"
+    sources.append(rugcheck_url)
+    check_sources["honeypot"] = rugcheck_url
 
     verdict, reasons = _verdict(checks)
     return SafetyReport(
-        mint=mint, verdict=verdict, checks=checks, reasons=reasons, sources=sources
+        mint=mint,
+        verdict=verdict,
+        checks=checks,
+        reasons=reasons,
+        sources=sources,
+        check_sources=check_sources,
     )
 
 

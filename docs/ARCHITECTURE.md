@@ -11,7 +11,7 @@ solana_safety/
   rugcheck_client.py      RugCheck report client (Dec 8)
   checks.py               8 Solana checks, _verdict, strict status parser
   gate.py                 decide(): all-8-PASS enforcement, never trusts labels (Dec 8)
-  memo.py                 markdown/JSON memo rendering (Dec 9 fills in reasons)
+  memo.py                 markdown/JSON memo rendering (Dec 9: plain words, why, what-would-change, per-check source links)
   fixtures.py             known-good mints (WSOL, USDC) — constants, not results
 tests/
   test_verdict_completeness.py   verdict discipline, ported from Trident Dec 6
