@@ -54,8 +54,12 @@ tests/
    Keep the verdict function and its tests untouched.
 2. `solana_safety/coingecko_client.py` — already has every endpoint
    Dec 8 needs. Add retry/backoff on 429 if the Analyst key is in.
-3. `.env` — Analyst key claimed by Dec 12; 5 of the 8 checks 401
-   without it (see docs/COINGECKO_SETUP.md).
+3. `.env` — Analyst key **claimed Dec 7** (Pro API, until Dec 31).
+   Pools verified keyed via the helper; OHLCV, trades and top holders
+   still need live verification at Dec 8 (the helper has no commands
+   for those three — verify against the keyed client + fixtures, and
+   re-check live Dec 11). Without a key, 5 of the 8 checks 401
+   (see docs/COINGECKO_SETUP.md).
 4. Gate (Dec 8, with the port): `parse_statuses()` + all-PASS
    enforcement in the decision step, same shape as Trident's
    `decide()`.

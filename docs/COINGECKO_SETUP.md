@@ -88,13 +88,29 @@ until the window resets (~60s). The client cannot distinguish that
 developing and testing keyless is slow; the Analyst key (below) is
 what makes Dec 8–11 workable.
 
-## 5. Claiming the free Analyst access (do this by Dec 12)
+## 5. Analyst key — CLAIMED Dec 7, 2026
 
-The Long Tail hackathon grants free Analyst API access (500k calls,
-500 RPM, free until Dec 31, 2026) — **claim by Dec 12, 2026, 23:59 UTC**
-via the form on the Superteam Earn listing. Put the key in `.env` as
-`COINGECKO_API_KEY` (and `COINGECKO_API_TIER=demo` unless the grant is
-a pro key, in which case `pro`). Never commit `.env` or any key.
+The Long Tail hackathon's free Analyst API access is connected:
+Pro API (`pro-api.coingecko.com`, header `x-cg-pro-api-key`), good
+until **Dec 31, 2026**, 500k calls, 500 RPM. The key lives in Muse's
+secure vault (connection `custom.coingecko`) and is used through the
+helper — it never appears in this repo, in a file, or in chat.
+
+Verified live Dec 7 via the helper (`coingecko.py`):
+
+- `ping` → `{"gecko_says": "(V3) To the Moon!"}`
+- `token` (WSOL, USDC) → full onchain token info
+- `pools` (WSOL) → 20 pools with reserves (captured in
+  `tests/fixtures/wsol-pools-2026-12-07.json`)
+- `price solana,bitcoin` → SOL $61.57, BTC $46,856
+
+**Runtime use:** to run the agent with the key, put it in your own
+local `.env` as `COINGECKO_API_KEY` with `COINGECKO_API_TIER=pro`
+(see `.env.example`). Never commit `.env` or any key.
+
+**Still to verify (Dec 8):** pool OHLCV, pool trades, and top holders
+— the helper has no commands for those three, so the port verifies
+them against the keyed client and the Dec 11 live pass.
 
 ## 6. Rate limits
 

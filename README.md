@@ -61,9 +61,11 @@ tokens (WSOL, USDC); Dec 11 runs the full live-fixture pass.
 ## Configuration
 
 Copy `.env.example` to `.env`. The only secret is `COINGECKO_API_KEY`
-— never commit `.env` or any key. Free Analyst access (500k calls,
-500 RPM) is claimable via the Superteam Earn listing **by Dec 12,
-2026, 23:59 UTC**; without it, 5 of the 8 checks stay UNKNOWN.
+— never commit `.env` or any key. The free Analyst access (500k calls,
+500 RPM, Pro API until Dec 31, 2026) was **claimed Dec 7**; to run the
+agent with it, set `COINGECKO_API_KEY` in your local `.env` with
+`COINGECKO_API_TIER=pro`. Without a key, 5 of the 8 checks stay
+UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 
 ## Roadmap
 
