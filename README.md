@@ -78,7 +78,7 @@ UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 - Dec 9 — memo generator with plain-language reasons + source links (**done Dec 7**, 86 tests)
 - Dec 10 — new-pool scout mode (daily brief, no auto-posting) (**done Dec 7**, 98 tests)
 - Dec 7 — Dot review fixes: memo/brief derive their verdict from the checks, never the label; unparseable numbers never become invented zeros (115 tests)
-- Dec 11 — live fixtures: WSOL, USDC (known-good), MGOAT (known-bad) + OUTPACING control (prep done Dec 7; Dot-review fixes applied Dec 8 — single-run `--save`, provenance, drift-tolerant expectations; keyed run on Paul's machine)
+- Dec 11 — live fixtures: WSOL, USDC (known-good), MGOAT (known-bad) + OUTPACING control (**run done Dec 8** — results in `docs/live-fixtures-2026-12-11/`; prep done Dec 7, Dot-review fixes applied Dec 8)
 - Dec 12 — Analyst claim deadline; README polish, screenshots
 - Dec 13 — demo video (≤3 min)
 - Dec 14 — dry-run submission + fresh-clone test

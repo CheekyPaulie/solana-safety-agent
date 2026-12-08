@@ -1,0 +1,279 @@
+{
+  "generated_at": "2026-12-08T16:13:23+00:00",
+  "pools_seen": 20,
+  "tokens_screened": 5,
+  "error": null,
+  "entries": [
+    {
+      "mint": "C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki",
+      "symbol": "Agents",
+      "pool_address": "649xwwuugbDWYJBpkwpvA16rHWimqe8TH5tcUvnFjWdp",
+      "pool_name": "Agents / SOL",
+      "reserve_usd": 1330.1034321724,
+      "pool_created_at": "2026-12-08T16:12:26Z",
+      "verdict": "AVOID",
+      "gate": "BLOCKED",
+      "plain_summary": "Don't touch this one on current evidence. There's almost no liquidity \u2014 selling could be very hard. The details below show exactly what failed.",
+      "checks": {
+        "token_info": {
+          "status": "PASS",
+          "detail": "4 of them VOICE AGENTS FINAL VID (Agents), 6 decimals, price $1.67715e-06, FDV $1,677 \u2014 data: CoinGecko"
+        },
+        "mint_freeze_authority": {
+          "status": "PASS",
+          "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC"
+        },
+        "holder_concentration": {
+          "status": "UNKNOWN",
+          "detail": "holder data missing \u2014 CoinGecko has no top holders for this token"
+        },
+        "liquidity": {
+          "status": "FAIL",
+          "detail": "deepest pool Agents / SOL holds $1,330 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity"
+        },
+        "price_history": {
+          "status": "UNKNOWN",
+          "detail": "price history missing \u2014 fewer than 2 daily candles from CoinGecko"
+        },
+        "recent_trades": {
+          "status": "PASS",
+          "detail": "8 recent trades: 3 buys / 5 sells \u2014 data: CoinGecko"
+        },
+        "categories_comparables": {
+          "status": "WATCH",
+          "detail": "no CoinGecko coin page \u2014 unlisted, no categories or comparables"
+        },
+        "honeypot": {
+          "status": "PASS",
+          "detail": "RugCheck score 1, no risks flagged \u2014 data: RugCheck"
+        }
+      },
+      "sources": [
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki",
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki/pools?page=1",
+        "https://api.mainnet-beta.solana.com (getAccountInfo)",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki/top_holders",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki/ohlcv/day",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki/trades",
+        "https://api.rugcheck.xyz/v1/tokens/C4dH5q1p7sbe4dQmNmBHi84AQYM8k9zppGZvpcWbV9Ki/report"
+      ]
+    },
+    {
+      "mint": "2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump",
+      "symbol": "\ud83d\ude80",
+      "pool_address": "D5bLA3RAWQxjgM7ixPUB6JZjPNYst5bpaCTrypqpm5L6",
+      "pool_name": "\ud83d\ude80 / SOL",
+      "reserve_usd": 3985.13882933073,
+      "pool_created_at": "2026-12-08T16:12:22Z",
+      "verdict": "AVOID",
+      "gate": "BLOCKED",
+      "plain_summary": "Don't touch this one on current evidence. There's almost no liquidity \u2014 selling could be very hard. The details below show exactly what failed.",
+      "checks": {
+        "token_info": {
+          "status": "PASS",
+          "detail": "\ud83d\ude80 (\ud83d\ude80), 6 decimals, price $5.50058e-06, FDV $11,001 \u2014 data: CoinGecko"
+        },
+        "mint_freeze_authority": {
+          "status": "PASS",
+          "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC"
+        },
+        "holder_concentration": {
+          "status": "UNKNOWN",
+          "detail": "holder data missing \u2014 CoinGecko has no top holders for this token"
+        },
+        "liquidity": {
+          "status": "FAIL",
+          "detail": "deepest pool \ud83d\ude80 / SOL holds $3,985 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity"
+        },
+        "price_history": {
+          "status": "UNKNOWN",
+          "detail": "price history missing \u2014 fewer than 2 daily candles from CoinGecko"
+        },
+        "recent_trades": {
+          "status": "PASS",
+          "detail": "94 recent trades: 57 buys / 37 sells \u2014 data: CoinGecko"
+        },
+        "categories_comparables": {
+          "status": "WATCH",
+          "detail": "no CoinGecko coin page \u2014 unlisted, no categories or comparables"
+        },
+        "honeypot": {
+          "status": "FAIL",
+          "detail": "RugCheck score 44 \u2014 danger risk(s): Single holder ownership \u2014 data: RugCheck"
+        }
+      },
+      "sources": [
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump",
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump/pools?page=1",
+        "https://api.mainnet-beta.solana.com (getAccountInfo)",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump/top_holders",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump/ohlcv/day",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump/trades",
+        "https://api.rugcheck.xyz/v1/tokens/2qFnQ6s2jnzLmGzqKgKUnd7SxSyFrhohqbBHd7Hfpump/report"
+      ]
+    },
+    {
+      "mint": "DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump",
+      "symbol": "FIGHT",
+      "pool_address": "5PQbFzfVA854kYNzmk3zKpDy6ftD4Q5nUJAvbLsBva1T",
+      "pool_name": "FIGHT / SOL",
+      "reserve_usd": 1305.85714224963,
+      "pool_created_at": "2026-12-08T16:12:20Z",
+      "verdict": "AVOID",
+      "gate": "BLOCKED",
+      "plain_summary": "Don't touch this one on current evidence. There's almost no liquidity \u2014 selling could be very hard. The details below show exactly what failed.",
+      "checks": {
+        "token_info": {
+          "status": "PASS",
+          "detail": "FIGHT (FIGHT), 6 decimals, price $1.64656e-06, FDV $1,647 \u2014 data: CoinGecko"
+        },
+        "mint_freeze_authority": {
+          "status": "PASS",
+          "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC"
+        },
+        "holder_concentration": {
+          "status": "UNKNOWN",
+          "detail": "holder data missing \u2014 CoinGecko has no top holders for this token"
+        },
+        "liquidity": {
+          "status": "FAIL",
+          "detail": "deepest pool FIGHT / SOL holds $1,306 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity"
+        },
+        "price_history": {
+          "status": "UNKNOWN",
+          "detail": "price history missing \u2014 fewer than 2 daily candles from CoinGecko"
+        },
+        "recent_trades": {
+          "status": "PASS",
+          "detail": "74 recent trades: 37 buys / 37 sells \u2014 data: CoinGecko"
+        },
+        "categories_comparables": {
+          "status": "WATCH",
+          "detail": "no CoinGecko coin page \u2014 unlisted, no categories or comparables"
+        },
+        "honeypot": {
+          "status": "WATCH",
+          "detail": "RugCheck score 29 \u2014 warn risk(s): Copycat token \u2014 data: RugCheck"
+        }
+      },
+      "sources": [
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump",
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump/pools?page=1",
+        "https://api.mainnet-beta.solana.com (getAccountInfo)",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump/top_holders",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump/ohlcv/day",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump/trades",
+        "https://api.rugcheck.xyz/v1/tokens/DPufHM8q89pps6yE7jn9LEvRd3ZLTk7kUV1fZdmkpump/report"
+      ]
+    },
+    {
+      "mint": "FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump",
+      "symbol": "HOHO",
+      "pool_address": "87EW39BLqDYukNedKzN85PaY5NRWxe8y28HCQwMTxeDc",
+      "pool_name": "HOHO / SOL",
+      "reserve_usd": 328.114827061916,
+      "pool_created_at": "2026-12-08T16:12:18Z",
+      "verdict": "AVOID",
+      "gate": "BLOCKED",
+      "plain_summary": "Don't touch this one on current evidence. There's almost no liquidity \u2014 selling could be very hard. The details below show exactly what failed.",
+      "checks": {
+        "token_info": {
+          "status": "PASS",
+          "detail": "HOHOHELL (HOHO), 6 decimals, price $4.0278e-07, FDV $806 \u2014 data: CoinGecko"
+        },
+        "mint_freeze_authority": {
+          "status": "PASS",
+          "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC"
+        },
+        "holder_concentration": {
+          "status": "UNKNOWN",
+          "detail": "holder data missing \u2014 CoinGecko has no top holders for this token"
+        },
+        "liquidity": {
+          "status": "FAIL",
+          "detail": "deepest pool HOHO / SOL holds $328 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity"
+        },
+        "price_history": {
+          "status": "UNKNOWN",
+          "detail": "price history missing \u2014 fewer than 2 daily candles from CoinGecko"
+        },
+        "recent_trades": {
+          "status": "PASS",
+          "detail": "63 recent trades: 32 buys / 31 sells \u2014 data: CoinGecko"
+        },
+        "categories_comparables": {
+          "status": "WATCH",
+          "detail": "no CoinGecko coin page \u2014 unlisted, no categories or comparables"
+        },
+        "honeypot": {
+          "status": "FAIL",
+          "detail": "RugCheck score 40 \u2014 danger risk(s): Single holder ownership \u2014 data: RugCheck"
+        }
+      },
+      "sources": [
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump",
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump/pools?page=1",
+        "https://api.mainnet-beta.solana.com (getAccountInfo)",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump/top_holders",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump/ohlcv/day",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump/trades",
+        "https://api.rugcheck.xyz/v1/tokens/FBuUWK79UVe7eZRDJhr7gWeNLX1EqigxfECrGdXrpump/report"
+      ]
+    },
+    {
+      "mint": "92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi",
+      "symbol": "\u732b",
+      "pool_address": "53CyX9F1RBHL3dXSRe9jgywCNwYN2vwt5mCvbgU2FzJM",
+      "pool_name": "\u732b / SOL",
+      "reserve_usd": 1361.66227608214,
+      "pool_created_at": "2026-12-08T16:12:13Z",
+      "verdict": "AVOID",
+      "gate": "BLOCKED",
+      "plain_summary": "Don't touch this one on current evidence. There's almost no liquidity \u2014 selling could be very hard. The details below show exactly what failed.",
+      "checks": {
+        "token_info": {
+          "status": "PASS",
+          "detail": "neko (\u732b), 6 decimals, price $1.69818e-06, FDV $1,698 \u2014 data: CoinGecko"
+        },
+        "mint_freeze_authority": {
+          "status": "PASS",
+          "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC"
+        },
+        "holder_concentration": {
+          "status": "UNKNOWN",
+          "detail": "holder data missing \u2014 CoinGecko has no top holders for this token"
+        },
+        "liquidity": {
+          "status": "FAIL",
+          "detail": "deepest pool \u732b / SOL holds $1,362 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity"
+        },
+        "price_history": {
+          "status": "UNKNOWN",
+          "detail": "price history missing \u2014 fewer than 2 daily candles from CoinGecko"
+        },
+        "recent_trades": {
+          "status": "PASS",
+          "detail": "56 recent trades: 27 buys / 29 sells \u2014 data: CoinGecko"
+        },
+        "categories_comparables": {
+          "status": "WATCH",
+          "detail": "no CoinGecko coin page \u2014 unlisted, no categories or comparables"
+        },
+        "honeypot": {
+          "status": "PASS",
+          "detail": "RugCheck score 1, no risks flagged \u2014 data: RugCheck"
+        }
+      },
+      "sources": [
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi",
+        "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi/pools?page=1",
+        "https://api.mainnet-beta.solana.com (getAccountInfo)",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi/top_holders",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi/ohlcv/day",
+        "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi/trades",
+        "https://api.rugcheck.xyz/v1/tokens/92VAmY5jcXzT4nXWbHn3DBPF8u6Yf7P6SEMiYKENzeoi/report"
+      ]
+    }
+  ],
+  "attribution": "Data: CoinGecko API (api.coingecko.com) \u00b7 Solana RPC (api.mainnet-beta.solana.com) \u00b7 RugCheck (api.rugcheck.xyz)"
+}

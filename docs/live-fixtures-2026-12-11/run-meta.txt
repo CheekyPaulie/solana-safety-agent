@@ -1,0 +1,6 @@
+run: 2026-12-08T11:13:10-05:00
+commit: not a git checkout
+python: Python 3.12.10
+rpc: https://api.mainnet-beta.solana.com
+coingecko_tier: pro
+key: (never recorded)

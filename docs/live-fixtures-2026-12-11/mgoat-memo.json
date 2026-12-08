@@ -1,0 +1,109 @@
+{
+  "mint": "3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump",
+  "verdict": "AVOID",
+  "plain_summary": "Don't touch this one on current evidence. Ownership is heavily concentrated \u2014 a handful of wallets control most of the supply. The details below show exactly what failed.",
+  "why": [
+    {
+      "check": "holder_concentration",
+      "status": "FAIL",
+      "plain": "Ownership is heavily concentrated \u2014 a handful of wallets control most of the supply.",
+      "evidence": "top 10 hold 100.0%, top holder 50.4% (LP) \u2014 data: CoinGecko \u2014 one holder controls a majority"
+    },
+    {
+      "check": "liquidity",
+      "status": "FAIL",
+      "plain": "There's almost no liquidity \u2014 selling could be very hard.",
+      "evidence": "deepest pool MGOAT / SOL holds $1 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity"
+    },
+    {
+      "check": "honeypot",
+      "status": "FAIL",
+      "plain": "RugCheck flags this as a rug or a serious risk.",
+      "evidence": "RugCheck score 40 \u2014 danger risk(s): Single holder ownership \u2014 data: RugCheck"
+    },
+    {
+      "check": "price_history",
+      "status": "UNKNOWN",
+      "plain": "We couldn't see recent price history.",
+      "evidence": "price history missing \u2014 fewer than 2 daily candles from CoinGecko"
+    },
+    {
+      "check": "categories_comparables",
+      "status": "WATCH",
+      "plain": "It isn't listed on CoinGecko, so there's nothing to compare it against.",
+      "evidence": "no CoinGecko coin page \u2014 unlisted, no categories or comparables"
+    }
+  ],
+  "what_would_change": [
+    "holder concentration: the top-10 holder share falling to 50% or below would clear this",
+    "liquidity: the deepest pool holding $500k or more would clear this",
+    "honeypot: a clean RugCheck report with no risks flagged would clear this",
+    "price history: get the data \u2014 a calmer day \u2014 price move within 30% either way would let this check run",
+    "categories comparables: a CoinGecko coin page with categories would clear this"
+  ],
+  "gate": {
+    "decision": "BLOCKED",
+    "reasons": [
+      "liquidity: deepest pool MGOAT / SOL holds $1 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity",
+      "holder concentration: top 10 hold 100.0%, top holder 50.4% (LP) \u2014 data: CoinGecko \u2014 one holder controls a majority",
+      "honeypot: RugCheck score 40 \u2014 danger risk(s): Single holder ownership \u2014 data: RugCheck"
+    ]
+  },
+  "checks": {
+    "token_info": {
+      "status": "PASS",
+      "detail": "MoonGoat (MGOAT), 6 decimals, price $9.19358e-1, FDV $2 \u2014 data: CoinGecko",
+      "source": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump"
+    },
+    "mint_freeze_authority": {
+      "status": "PASS",
+      "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC",
+      "source": "https://api.mainnet-beta.solana.com"
+    },
+    "holder_concentration": {
+      "status": "FAIL",
+      "detail": "top 10 hold 100.0%, top holder 50.4% (LP) \u2014 data: CoinGecko \u2014 one holder controls a majority",
+      "source": "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/top_holders"
+    },
+    "liquidity": {
+      "status": "FAIL",
+      "detail": "deepest pool MGOAT / SOL holds $1 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity",
+      "source": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/pools?page=1"
+    },
+    "price_history": {
+      "status": "UNKNOWN",
+      "detail": "price history missing \u2014 fewer than 2 daily candles from CoinGecko",
+      "source": "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/ohlcv/day"
+    },
+    "recent_trades": {
+      "status": "PASS",
+      "detail": "300 recent trades: 164 buys / 136 sells \u2014 data: CoinGecko",
+      "source": "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/trades"
+    },
+    "categories_comparables": {
+      "status": "WATCH",
+      "detail": "no CoinGecko coin page \u2014 unlisted, no categories or comparables",
+      "source": ""
+    },
+    "honeypot": {
+      "status": "FAIL",
+      "detail": "RugCheck score 40 \u2014 danger risk(s): Single holder ownership \u2014 data: RugCheck",
+      "source": "https://api.rugcheck.xyz/v1/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/report"
+    }
+  },
+  "reasons": [
+    "holder concentration: top 10 hold 100.0%, top holder 50.4% (LP) \u2014 data: CoinGecko \u2014 one holder controls a majority",
+    "liquidity: deepest pool MGOAT / SOL holds $1 across 1 pool(s) \u2014 data: CoinGecko \u2014 very thin liquidity",
+    "honeypot: RugCheck score 40 \u2014 danger risk(s): Single holder ownership \u2014 data: RugCheck"
+  ],
+  "sources": [
+    "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump",
+    "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/pools?page=1",
+    "https://api.mainnet-beta.solana.com (getAccountInfo)",
+    "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/top_holders",
+    "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/ohlcv/day",
+    "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/trades",
+    "https://api.rugcheck.xyz/v1/tokens/3vdSDUGmTW2bc6qMVY4y5ByGVDXPY4huW6zwFBzMpump/report"
+  ],
+  "attribution": "Data: CoinGecko API (api.coingecko.com) \u00b7 Solana RPC (api.mainnet-beta.solana.com) \u00b7 RugCheck (api.rugcheck.xyz)"
+}
