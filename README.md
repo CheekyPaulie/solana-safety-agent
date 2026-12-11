@@ -7,8 +7,11 @@ track** (Dec 1–15, 2026). CoinGecko API is the core data source;
 Solana is the chain. A second mode (Dec 10) screens new pools for a
 daily brief — no auto-posting.
 
-> **Status Dec 7 — Dec 8 port, Dec 9 memo and Dec 10 scout all done
-> a day early.** All 8 checks run live: CoinGecko for token info,
+> **Status Dec 10 — build complete: Dec 8 port, Dec 9 memo and
+> Dec 10 scout all done; the live-fixture pass ran Dec 8 and is
+> committed under `docs/live-fixtures-2026-12-11/`; SAFE demo tokens
+> found Dec 10 — WIF and POPCAT pass all 8 checks (see Demo).** All 8
+> checks run live: CoinGecko for token info,
 > pools, OHLCV, trades, holders and categories; Solana RPC for
 > mint/freeze authorities; RugCheck for honeypot. The gate enforces
 > all-8-PASS and never trusts the verdict label. A memo says WATCH
@@ -49,7 +52,33 @@ Data: CoinGecko API (api.coingecko.com).
 The agent screens Solana tokens by mint address: token metadata,
 mint/freeze authorities (Solana RPC), onchain pools and holders, all
 keyed to the `solana` network id. Fixtures are known-good Solana
-tokens (WSOL, USDC); Dec 11 runs the full live-fixture pass.
+tokens (WSOL, USDC); the full live-fixture pass ran Dec 8 — results
+in `docs/live-fixtures-2026-12-11/`.
+
+## Demo (Dec 10)
+
+The demo leads with a token that passes everything. On Dec 10, seven
+well-known Solana tokens were screened live through the agent's own
+checks to find one (full record: `docs/safe-demo-2026-12-10/`).
+
+- **dogwifhat (WIF) — SAFE / APPROVED, all 8 checks PASS.** Top-10
+  holders 44.9%, deepest pool $3.35M, RugCheck 1 with no risks,
+  market-cap rank #200, $118M FDV. WIF leads the demo video.
+  Mint: `EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm`
+  Memo: `docs/safe-demo-2026-12-10/wif-memo.md`
+- **Popcat (POPCAT) — SAFE / APPROVED, all 8 checks PASS.** Top-10
+  holders 41.7%, deepest pool $1.96M, RugCheck 1 with no risks,
+  rank #624, $23.6M FDV. A second, independent SAFE — the verdict
+  isn't a one-off.
+  Mint: `7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr`
+  Memo: `docs/safe-demo-2026-12-10/popcat-memo.md`
+
+The contrast is the point: BONK, JUP, PYTH and JTO land WATCH (thin
+liquidity or concentrated holders), RAY is AVOID (top-10 holders 83%,
+one holder over 50%), and ORCA was filtered out before screening
+because its mint authority is still held. The agent judges evidence,
+not reputation — a memecoin can pass all 8 checks while a big DeFi
+name fails.
 
 ## CoinGecko agent tooling
 
@@ -79,7 +108,7 @@ UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 - Dec 10 — new-pool scout mode (daily brief, no auto-posting) (**done Dec 7**, 98 tests)
 - Dec 7 — Dot review fixes: memo/brief derive their verdict from the checks, never the label; unparseable numbers never become invented zeros (115 tests)
 - Dec 11 — live fixtures: WSOL, USDC (known-good), MGOAT (known-bad) + OUTPACING control (**run done Dec 8** — results in `docs/live-fixtures-2026-12-11/`; prep done Dec 7, Dot-review fixes applied Dec 8)
-- Dec 12 — Analyst claim deadline; README polish, screenshots
+- Dec 12 — README polish, screenshots (Analyst access already claimed Dec 7; this polish landed Dec 11)
 - Dec 13 — demo video (≤3 min)
 - Dec 14 — dry-run submission + fresh-clone test
 - Dec 15 — submit by 23:59 UTC / 6:59pm ET

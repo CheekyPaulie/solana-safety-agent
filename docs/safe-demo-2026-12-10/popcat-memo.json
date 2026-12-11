@@ -1,0 +1,71 @@
+{
+  "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+  "verdict": "SAFE",
+  "plain_summary": "Looks clean. Every check passed \u2014 the token is listed, liquid, spread out, and shows no rug signals. Still do your own research: a clean memo is a snapshot, not a guarantee.",
+  "why": [],
+  "what_would_change": [
+    "Re-check if the token's liquidity, holders, or authorities change \u2014 a new mint authority or a big holder sell-off would change this verdict."
+  ],
+  "gate": {
+    "decision": "APPROVED",
+    "reasons": [
+      "all 8 checks passed"
+    ]
+  },
+  "checks": {
+    "token_info": {
+      "status": "PASS",
+      "detail": "POPCAT (POPCAT), 9 decimals, price $0.0241228, FDV $23,638,676 \u2014 data: CoinGecko",
+      "source": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr"
+    },
+    "mint_freeze_authority": {
+      "status": "PASS",
+      "detail": "mint and freeze authorities renounced \u2014 data: Solana RPC",
+      "source": "https://api.mainnet-beta.solana.com"
+    },
+    "holder_concentration": {
+      "status": "PASS",
+      "detail": "top 10 hold 41.7%, top holder 16.8% \u2014 data: CoinGecko",
+      "source": "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/top_holders"
+    },
+    "liquidity": {
+      "status": "PASS",
+      "detail": "deepest pool POPCAT / SOL holds $1,960,420 across 20 pool(s) \u2014 data: CoinGecko",
+      "source": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/pools"
+    },
+    "price_history": {
+      "status": "PASS",
+      "detail": "24h change -5.3% over 30 daily candle(s) \u2014 pool POPCAT / USDC \u2014 data: CoinGecko",
+      "source": "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/HBS7a3br8GMMWuqVa7VB3SMFa7xVi1tSFdoF5w4ZZ3kS/ohlcv/day"
+    },
+    "recent_trades": {
+      "status": "PASS",
+      "detail": "300 recent trades: 174 buys / 126 sells \u2014 data: CoinGecko",
+      "source": "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/trades"
+    },
+    "categories_comparables": {
+      "status": "PASS",
+      "detail": "listed on CoinGecko \u2014 categories: Solana Ecosystem, Meme, Solana Meme \u2014 market-cap rank #624 \u2014 data: CoinGecko",
+      "source": "https://api.coingecko.com/api/v3/coins/popcat"
+    },
+    "honeypot": {
+      "status": "PASS",
+      "detail": "RugCheck score 1, no risks flagged \u2014 data: RugCheck",
+      "source": "https://api.rugcheck.xyz/v1/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/report"
+    }
+  },
+  "reasons": [
+    "all 8 checks passed"
+  ],
+  "sources": [
+    "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+    "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/pools",
+    "https://api.mainnet-beta.solana.com (getAccountInfo)",
+    "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/top_holders",
+    "https://api.coingecko.com/api/v3/onchain/networks/solana/pools/HBS7a3br8GMMWuqVa7VB3SMFa7xVi1tSFdoF5w4ZZ3kS/ohlcv/day",
+    "https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/trades",
+    "https://api.coingecko.com/api/v3/coins/popcat",
+    "https://api.rugcheck.xyz/v1/tokens/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/report"
+  ],
+  "attribution": "Data: CoinGecko API (api.coingecko.com) \u00b7 Solana RPC (api.mainnet-beta.solana.com) \u00b7 RugCheck (api.rugcheck.xyz)"
+}
