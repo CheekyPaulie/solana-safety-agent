@@ -80,6 +80,14 @@ because its mint authority is still held. The agent judges evidence,
 not reputation — a memecoin can pass all 8 checks while a big DeFi
 name fails.
 
+![WIF memo run in the terminal](docs/screenshots/01-wif-terminal.png)
+
+![WIF safety memo — SAFE / APPROVED](docs/screenshots/02-wif-memo.png)
+
+![POPCAT safety memo — the second SAFE](docs/screenshots/03-popcat-memo.png)
+
+![Scout brief and the Dec 8 live-fixture outputs](docs/screenshots/04-scout-brief.png)
+
 ## CoinGecko agent tooling
 
 - **Agent SKILL:** `npx skills add coingecko/skills -g -y`
