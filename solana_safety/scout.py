@@ -14,6 +14,7 @@ Analyst key, the default limit of 5 is comfortable at 500 RPM.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -30,7 +31,7 @@ class ScoutPool:
     symbol: str
     pool_address: str
     pool_name: str
-    reserve_usd: float
+    reserve_usd: float | None  # None = CoinGecko did not report one
     pool_created_at: str
 
 
@@ -67,10 +68,16 @@ def parse_new_pool(pool: dict, included_tokens: dict[str, dict]) -> ScoutPool | 
     if not symbol:
         # Fall back to the pool name: "TOKEN / SOL".
         symbol = (attrs.get("name") or "").split(" / ")[0].strip() or mint[:8]
+    # A missing or garbled reserve is None — "not reported" — never an
+    # invented $0.00 in the brief (Dot pre-submission review, Dec 13;
+    # the same no-invented-numbers rule the Dec 7 fixes applied to
+    # holder percentages and the RugCheck score).
     try:
-        reserve = float(attrs.get("reserve_in_usd") or 0)
+        reserve = float(attrs.get("reserve_in_usd"))
     except (TypeError, ValueError):
-        reserve = 0.0
+        reserve = None
+    if reserve is not None and not math.isfinite(reserve):
+        reserve = None
     return ScoutPool(
         mint=mint,
         symbol=symbol,
@@ -113,7 +120,12 @@ def scout_new_pools(
         parsed = parse_new_pool(pool, included)
         if parsed is None:
             continue
-        if parsed.reserve_usd < min_liquidity_usd:
+        if min_liquidity_usd > 0 and (
+            parsed.reserve_usd is None or parsed.reserve_usd < min_liquidity_usd
+        ):
+            # With a floor set, an unreported reserve cannot be shown to
+            # meet it. With no floor, the pool is screened anyway and
+            # its own liquidity check judges it on fetched pool data.
             continue
         if parsed.mint in seen_mints:
             continue
@@ -171,8 +183,13 @@ def render_brief_markdown(brief: ScoutBrief) -> str:
             lines.append(
                 f"### {pool.symbol} — `{pool.mint}`"
             )
+            reserve_text = (
+                f"${pool.reserve_usd:,.2f}"
+                if pool.reserve_usd is not None
+                else "not reported"
+            )
             lines.append(
-                f"Pool: {pool.pool_name} · reserve ${pool.reserve_usd:,.2f} · "
+                f"Pool: {pool.pool_name} · reserve {reserve_text} · "
                 f"created {pool.pool_created_at or 'unknown'}"
             )
             lines.append(f"Verdict: **{verdict}** · Gate: {gate}")

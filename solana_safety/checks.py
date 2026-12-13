@@ -23,6 +23,7 @@ so the rules are testable offline against captured fixtures.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 
@@ -620,8 +621,16 @@ def _token_info_from(info) -> tuple[str, str]:
     symbol = attrs.get("symbol")
     if not name or not symbol:
         return ("UNKNOWN", "token listed but name/symbol missing from CoinGecko data")
-    price = attrs.get("price_usd")
-    fdv = attrs.get("fdv_usd")
+    # Parse defensively (Dot pre-submission review, Dec 13): a price or
+    # FDV arriving as a blank/garbled string — or NaN/inf — is "not
+    # reported", never a crash and never a printed invention. An
+    # unparseable price takes the same WATCH path as a missing one.
+    price = _pct(attrs.get("price_usd"))
+    if price is not None and not math.isfinite(price):
+        price = None
+    fdv = _pct(attrs.get("fdv_usd"))
+    if fdv is not None and not math.isfinite(fdv):
+        fdv = None
     detail = f"{name} ({symbol}), {attrs.get('decimals')} decimals"
     if price is not None:
         detail += f", price ${float(price):,.6g}".rstrip("0").rstrip(".")

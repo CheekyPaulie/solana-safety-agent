@@ -96,11 +96,20 @@ class TestParseNewPool(unittest.TestCase):
         entry["relationships"]["base_token"]["data"]["id"] = "ethereum_0xabc"
         self.assertIsNone(parse_new_pool(entry, {}))
 
-    def test_bad_reserve_is_zero(self):
+    def test_bad_reserve_is_none_not_zero(self):
+        # Dot pre-submission review, Dec 13: a garbled reserve is "not
+        # reported" (None), never an invented $0.00.
         entry = pool_entry(WSOL, "SOL", "not-a-number")
         parsed = parse_new_pool(entry, {})
         assert parsed is not None
-        self.assertEqual(parsed.reserve_usd, 0.0)
+        self.assertIsNone(parsed.reserve_usd)
+
+    def test_missing_reserve_is_none(self):
+        entry = pool_entry(WSOL, "SOL", 100)
+        del entry["attributes"]["reserve_in_usd"]
+        parsed = parse_new_pool(entry, {})
+        assert parsed is not None
+        self.assertIsNone(parsed.reserve_usd)
 
     def test_real_new_pools_fixture_parses(self):
         """Real new_pools response captured Dec 7, 2026 (keyless). The
