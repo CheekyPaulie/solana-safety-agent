@@ -108,6 +108,34 @@ agent with it, set `COINGECKO_API_KEY` in your local `.env` with
 `COINGECKO_API_TIER=pro`. Without a key, 5 of the 8 checks stay
 UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 
+## Post-quantum readiness scan (added Dec 15, 2026 — Quantum Solana hackathon)
+
+`python agent.py pq <address>` — give it any Solana address (a wallet,
+a token mint, or a program) and it reports where that account relies
+on cryptography that will need replacing before quantum computers
+matter, in plain language. This mode is new for the Quantum Solana
+hackathon; the eight safety checks and the gate above are unchanged.
+
+It reads the account directly from Solana RPC (keyless, first 128
+bytes only — every pattern it checks lives in the account header) and
+looks for a small set of patterns:
+
+- an ordinary Ed25519 account key — every regular Solana address is a
+  public key, fully exposed on-chain, and Ed25519 is the scheme a
+  future quantum computer running Shor's algorithm would break
+- live SPL mint / freeze authorities (renounced ones are not flagged)
+- a program's live upgrade authority under the upgradeable loader
+- off-curve addresses — the form program-derived addresses take —
+  are reported as notes, not flags: the scan claims only what the
+  curve test proves
+
+It never calls an account quantum-safe or quantum-proof: a scan with
+no flags means none of those patterns matched, nothing more, and an
+account it cannot read is reported as unread. Sample output from live
+mainnet accounts is in `docs/pq-readiness-samples/` — a wallet with
+one flag, the WIF mint with none (authorities renounced), and the
+Raydium AMM program flagged for its live upgrade authority.
+
 ## Roadmap
 
 - Dec 7 — scaffold: structure, client, MCP + SKILL, verdict discipline
@@ -120,6 +148,7 @@ UNKNOWN (and the keyless tier throttles to ~10 calls/min).
 - Dec 13 — demo video (≤3 min)
 - Dec 14 — dry-run submission + fresh-clone test
 - Dec 15 — submit by 23:59 UTC / 6:59pm ET
+- Dec 15 — post-quantum readiness scan (`agent.py pq`) added for the Quantum Solana hackathon (158 tests)
 
 ## License
 

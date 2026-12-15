@@ -1,0 +1,28 @@
+{
+  "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+  "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "executable": false,
+  "error": null,
+  "flag_count": 0,
+  "findings": [
+    {
+      "kind": "mint_address_key",
+      "level": "NOTE",
+      "title": "Mint address is an Ed25519 public key",
+      "plain": "A mint's address is a public key, but control of a mint runs through its authorities (below), not through this key \u2014 so the authorities are what this scan flags.",
+      "detail": ""
+    },
+    {
+      "kind": "authorities_renounced",
+      "level": "NOTE",
+      "title": "Mint and freeze authorities renounced",
+      "plain": "Neither authority is set on this mint, so no live authority key exists to expose. That covers the authorities only \u2014 it is not a statement about the mint as a whole.",
+      "detail": ""
+    }
+  ],
+  "caveat": "This scan never certifies an account as quantum-safe or quantum-proof. A scan with no flags means none of the patterns it looks for matched \u2014 nothing more.",
+  "timing": "No quantum computer today can break Ed25519. Solana's published plan targets post-quantum account security on mainnet by March 31, 2027; this scan is about knowing what you hold before migration opens.",
+  "sources": [
+    "Solana RPC getAccountInfo on EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm (keyless)"
+  ]
+}

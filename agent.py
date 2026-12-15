@@ -7,6 +7,8 @@
     python agent.py memo <mint> --save docs/live-fixtures-2026-12-11/wsol-memo
     python agent.py scout            # daily brief: screen the newest pools
     python agent.py scout --limit 2 --json
+    python agent.py pq <address>     # post-quantum readiness scan of any
+                                     # Solana address (wallet, mint, program)
 
 --save runs the screen ONCE and writes both <prefix>.json and
 <prefix>.md from that one report, so the two files can never disagree
@@ -31,6 +33,12 @@ from solana_safety.coingecko_client import CoinGeckoClient
 from solana_safety.fixtures import KNOWN_GOOD, WSOL_MINT
 from solana_safety.gate import decide
 from solana_safety.memo import derived_verdict, render_json, render_markdown
+from solana_safety.pq_readiness import (
+    PQReport,
+    render_pq_json,
+    render_pq_markdown,
+    scan_address,
+)
 from solana_safety.scout import (
     ScoutBrief,
     render_brief_json,
@@ -127,6 +135,31 @@ def cmd_scout(
     return 0 if not brief.error else 1
 
 
+def save_pq_files(report: PQReport, prefix: str) -> str:
+    """Write <prefix>.json + <prefix>.md from ONE pq scan."""
+    prefix_path = Path(prefix)
+    prefix_path.with_suffix(".json").write_text(
+        json.dumps(render_pq_json(report), indent=2), encoding="utf-8"
+    )
+    prefix_path.with_suffix(".md").write_text(
+        render_pq_markdown(report), encoding="utf-8"
+    )
+    outcome = report.error or f"{len(report.flags)} flag(s)"
+    return f"saved {prefix}.md + {prefix}.json — {outcome}"
+
+
+def cmd_pq(address: str, as_json: bool, save: str | None) -> int:
+    report = scan_address(address)
+    if save:
+        print(save_pq_files(report, save))
+        return 0 if not report.error else 1
+    if as_json:
+        print(json.dumps(render_pq_json(report), indent=2))
+    else:
+        print(render_pq_markdown(report))
+    return 0 if not report.error else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Solana Safety Agent (Long Tail hackathon)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -149,8 +182,20 @@ def main(argv: list[str] | None = None) -> int:
         metavar="PREFIX",
         help="run once and write PREFIX.json + PREFIX.md from that one run",
     )
+    pq = sub.add_parser(
+        "pq", help="post-quantum readiness scan of a Solana address (wallet, mint or program)"
+    )
+    pq.add_argument("address", help="any Solana address, e.g. a wallet, mint or program id")
+    pq.add_argument("--json", action="store_true", help="print the scan as JSON")
+    pq.add_argument(
+        "--save",
+        metavar="PREFIX",
+        help="run once and write PREFIX.json + PREFIX.md from that one run",
+    )
     args = parser.parse_args(argv)
 
+    if args.command == "pq":
+        return cmd_pq(args.address, args.json, args.save)
     client = CoinGeckoClient()
     if args.command == "smoke":
         return cmd_smoke(client)
