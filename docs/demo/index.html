@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solana Safety Agent | Evidence replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1424;color:#f3f6ff;font:1rem/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:clamp(1.1rem,5vw,3.5rem)}h1{font-size:clamp(1.8rem,6vw,3rem);line-height:1.12;margin:.5em 0}p{color:#d6ddef}details{background:#192439;border:1px solid #40536f;border-radius:.85rem;padding:1rem 1.2rem;margin:1rem 0}summary{cursor:pointer;font-weight:750}a{color:#a7e2ff}summary:focus-visible,a:focus-visible{outline:2px solid #ffcf76;outline-offset:4px}.tag{color:#9df2c4;font-size:.8rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase}.watch{color:#ffcf76}.fail{color:#ffb6ae}footer{font-size:.9rem;margin-top:2rem;color:#c4cfe1}
+</style>
+</head><body><main>
+<span class="tag">Solana Safety Agent · Long Tail snapshot demo</span>
+<h1>Missing evidence isn’t a green light.</h1>
+<p>Three cases show what the agent checked, why it reached a decision, and what could change it. No API key, wallet, or live data requests. These are dated snapshots, not current token conditions.</p>
+<details open><summary><span class="tag watch">01 · Controlled replay · Dec. 15, 2026</span><br>Dogwifhat: what if the holder feed fails?</summary>
+<p><strong>WATCH · Held.</strong> This illustration starts with the Dec. 10 WIF snapshot. Withhold only the holder data and one check becomes UNKNOWN. The other seven recorded passes aren’t enough.</p>
+<p><strong>What would change it:</strong> Restore verified holder data for this mint. The Dec. 10 report found that the top ten held 44.9%, which passed this screen. Open the next case to see the decision with that evidence present.</p>
+<p><a href="https://github.com/CheekyPaulie/solana-safety-agent/blob/main/docs/demo/wif-missing-holder-evidence.md">Read the controlled replay memo</a></p></details>
+<details><summary><span class="tag">02 · Captured Dec. 10, 2026</span><br>Dogwifhat: passed eight checks at capture</summary>
+<p>CoinGecko reported $3.36M in the deepest WIF/SOL pool and 44.9% held by the top ten holders. The Solana RPC check found mint and freeze authorities renounced. RugCheck flagged no risks in that capture.</p>
+<p><a href="https://github.com/CheekyPaulie/solana-safety-agent/blob/main/docs/safe-demo-2026-12-10/wif-memo.md">Read the full WIF memo and its sources</a></p></details>
+<details><summary><span class="tag fail">03 · Captured Dec. 8, 2026</span><br>MoonGoat: blocked by observed risks</summary>
+<p><strong>AVOID · Blocked.</strong> The deepest reported pool held about $1. CoinGecko reported 100% of holdings in the top ten, with the top holder at 50.4%. Missing price history remained UNKNOWN; known failures were enough to block it.</p>
+<p><a href="https://github.com/CheekyPaulie/solana-safety-agent/blob/main/docs/live-fixtures-2026-12-11/mgoat-memo.md">Read the full MoonGoat memo and its sources</a></p></details>
+<footer>Captured data: <a href="https://www.coingecko.com/en/api">CoinGecko API</a>, Solana RPC, and RugCheck. This is a read-only replay, not a live checker, audit, or recommendation.</footer>
+</main></body></html>
