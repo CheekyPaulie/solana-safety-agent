@@ -20,6 +20,20 @@ daily brief — no auto-posting.
 > and say so. `agent.py scout` screens the newest pools into a daily
 > brief — screens only, nothing is bought or published.
 
+## Try it with no API key
+
+**Missing evidence isn’t a green light.** Compare three decisions before you run anything:
+
+| Sample memo | What the agent does |
+| --- | --- |
+| [Evidence missing: WIF replay · Dec. 15](docs/demo/wif-missing-holder-evidence.md) | **WATCH / HELD.** A controlled replay of the Dec. 10 snapshot with holder evidence deliberately withheld. Seven passes do not clear the gate. |
+| [All eight checks passed: WIF · Dec. 10](docs/safe-demo-2026-12-10/wif-memo.md) | The captured holder data clears the check; all eight passed **at capture**, not a safety guarantee. |
+| [Observed risk: MGOAT · Dec. 8](docs/live-fixtures-2026-12-11/mgoat-memo.md) | **AVOID / BLOCKED.** Roughly $1 in reported pool liquidity and holder concentration; missing price history stays unknown. |
+
+**Browser demo:** [Download the standalone HTML](https://raw.githubusercontent.com/CheekyPaulie/solana-safety-agent/main/docs/demo/index.html), save it as `index.html`, and open it in a browser. No server, install, API calls, or wallet. The three links above also open directly on GitHub.
+
+For a **live** memo, the public Solana mint is the input. The optional **CoinGecko API key** is a credential for live market-data endpoints; it is not a wallet private key. Without the appropriate CoinGecko access, five checks can remain UNKNOWN rather than produce a false pass.
+
 ## Quickstart
 
 ```bash
